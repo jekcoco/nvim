@@ -6,6 +6,20 @@ return {
     'nvim-tree/nvim-web-devicons',
   },
   opts = {
+    on_attach = function(bufnr)
+      local api = require 'nvim-tree.api'
+      api.map.on_attach.default(bufnr)
+      vim.keymap.del('n', 'H', { buffer = bufnr })
+      vim.keymap.del('n', 'L', { buffer = bufnr })
+      vim.keymap.set('n', 'gH', api.filter.dotfiles.toggle, {
+        buffer = bufnr,
+        desc = 'NvimTree: Toggle Filter: Dotfiles',
+      })
+      vim.keymap.set('n', 'gL', api.node.open.toggle_group_empty, {
+        buffer = bufnr,
+        desc = 'NvimTree: Toggle Group Empty',
+      })
+    end,
     hijack_netrw = false,
     hijack_directories = { enable = false },
     sort = {

@@ -150,13 +150,13 @@ vim.keymap.set(
 )
 vim.keymap.set(
   'n',
-  '<C-h>',
+  'H',
   '<C-w><C-h>',
   { desc = 'Move focus to the left window' }
 )
 vim.keymap.set(
   'n',
-  '<C-l>',
+  'L',
   '<C-w><C-l>',
   { desc = 'Move focus to the right window' }
 )
