@@ -65,11 +65,6 @@ return {
     return opts
   end,
   keys = {
-    {
-      '<leader>ff',
-      '<cmd>lua require("fzf-lua").files()<cr>',
-      desc = 'Find files',
-    },
     -- Toggle hidden/ignored files with dot
     {
       '<leader>fF',
@@ -80,11 +75,6 @@ return {
         }
       end,
       desc = 'Find files (all)',
-    },
-    {
-      '<leader>fw',
-      '<cmd>lua require("fzf-lua").live_grep()<cr>',
-      desc = 'Live grep',
     },
     {
       '<leader>fg',

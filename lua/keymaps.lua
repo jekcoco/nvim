@@ -10,6 +10,25 @@ vim.keymap.set(
   { desc = 'Project: Run Project' }
 )
 
+local function project_picker(fzf_picker, mini_picker, opts)
+  return function()
+    if vim.fn.executable 'fzf' == 1 then
+      return require('fzf-lua')[fzf_picker]()
+    end
+
+    local pick = require 'mini.pick'
+    if not _G.MiniPick then
+      pick.setup()
+    end
+    return pick.builtin[mini_picker](opts)
+  end
+end
+
+vim.keymap.set('n', '<leader>ff', project_picker('files', 'files'), { desc = 'Find files' })
+vim.keymap.set('n', '<leader>fw', project_picker('live_grep', 'grep_live', {
+  globs = { vim.fn.executable 'rg' == 1 and '!package-lock.json' or ':!package-lock.json' },
+}), { desc = 'Live grep' })
+
 vim.keymap.set('n', '<leader>fG', function()
   vim.cmd 'GitChangedFzf'
 end, { desc = 'Find: Changed Update File' })
