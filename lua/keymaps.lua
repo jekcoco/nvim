@@ -54,7 +54,6 @@ vim.keymap.set(
 )
 
 vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { desc = 'LSP: goto def' })
-vim.keymap.set('n', 'gr', vim.lsp.buf.references, { desc = 'LSP: refs' })
 vim.keymap.set('n', 'gI', vim.lsp.buf.implementation, { desc = 'LSP: impl' })
 vim.keymap.set(
   'n',
@@ -71,9 +70,9 @@ vim.keymap.set('n', 'K', vim.lsp.buf.hover, { desc = 'LSP: hover' })
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 vim.keymap.set(
   'n',
-  '<c-q>',
+  '<leader>lq',
   vim.diagnostic.setloclist,
-  { desc = 'Open diagnostic Quickfix list' }
+  { desc = 'Open diagnostic location list' }
 )
 
 vim.keymap.set('n', '<leader>bd', function()
@@ -87,9 +86,24 @@ vim.keymap.set(
   { desc = 'Close all buffers except current' }
 )
 
+local last_closed_file
+vim.api.nvim_create_autocmd('BufDelete', {
+  group = vim.api.nvim_create_augroup('user-last-closed-file', { clear = true }),
+  callback = function(args)
+    local path = vim.api.nvim_buf_get_name(args.buf)
+    if vim.bo[args.buf].buftype == '' and vim.fn.filereadable(path) == 1 then
+      last_closed_file = path
+    end
+  end,
+})
+
 vim.keymap.set('n', '<leader>bl', function()
-  vim.cmd('e ' .. vim.g.last_path)
-end, { desc = 'Resume last close buffer' })
+  if last_closed_file then
+    vim.cmd.edit { args = { last_closed_file } }
+  else
+    vim.notify('No closed file to reopen', vim.log.levels.INFO)
+  end
+end, { desc = 'Reopen last closed file' })
 
 vim.keymap.set('n', '<C-s>', '<cmd>:w<cr>', { desc = 'Save current file' })
 vim.keymap.set(
@@ -130,26 +144,21 @@ vim.keymap.set('n', '<A-j>', function()
   vim.cmd 'm .+1'
 end, { desc = 'Move: move current line down' })
 
-vim.keymap.set('n', '<A-k>', function()
-  vim.cmd 'm .-2'
-end, { desc = 'Move: move current line down' })
-vim.keymap.set('v', '<A-j>', function()
-  vim.cmd "m '>+1"
-end, { desc = 'Move: move current line down' })
-vim.keymap.set('v', '<A-k>', function()
-  vim.cmd "m '<-2"
-end, { desc = 'Move: move current block down' })
+vim.keymap.set('n', '<A-k>', '<cmd>move .-2<CR>==', { desc = 'Move line up' })
+vim.keymap.set('x', '<A-j>', ":move '>+1<CR>gv=gv", { desc = 'Move selection down' })
+vim.keymap.set('x', '<A-k>', ":move '<-2<CR>gv=gv", { desc = 'Move selection up' })
 
-vim.keymap.set('n', '<A-k>', ':m .-2<CR>==')     -- move line down(n)
-vim.keymap.set('v', '<A-j>', '')                 -- move line up(v)
-vim.keymap.set('v', '<A-k>', ":m '<-2<CR>gv=gv") -- move line down(v)
-
-vim.keymap.set('v', '<C-d>', '<C-d>zz')          -- scroll down and center it
-vim.keymap.set('v', '<C-u>', '<C-u>zz')          -- scroll up and center it
+vim.keymap.set({ 'n', 'x' }, 'D', '<C-d>zz', { desc = 'Scroll half a page down' })
+vim.keymap.set({ 'n', 'x' }, 'U', '<C-u>zz', { desc = 'Scroll half a page up' })
 
 if os.getenv 'TMUX' then
   vim.keymap.set('n', '<leader>fp', function()
-    os.execute "tmux split-window -v '/home/azharnazli/dotfile-main/script/tmux-sessionizer'"
+    local sessionizer = vim.fn.exepath 'tmux-sessionizer'
+    if sessionizer == '' then
+      vim.notify('tmux-sessionizer was not found on PATH', vim.log.levels.WARN)
+      return
+    end
+    vim.fn.jobstart { 'tmux', 'split-window', '-v', sessionizer }
   end, { desc = 'tmux-sessionizer in split' })
 
   vim.keymap.set('n', '<leader>nx', function()
@@ -213,7 +222,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     { clear = true }
   ),
   callback = function()
-    vim.highlight.on_yank()
+    vim.hl.on_yank()
   end,
 })
 

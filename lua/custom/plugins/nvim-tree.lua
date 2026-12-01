@@ -6,6 +6,8 @@ return {
     'nvim-tree/nvim-web-devicons',
   },
   opts = {
+    hijack_netrw = false,
+    hijack_directories = { enable = false },
     sort = {
       sorter = 'case_sensitive',
     },

@@ -1,10 +1,6 @@
 return {
   'OXY2DEV/markview.nvim',
-  ft = {
-    'markdown',
-    'quarto',
-    'rmd',
-  },
+  lazy = false,
   opts = {
     preview = {
       icon_provider = 'devicons', -- "mini" or "internal"

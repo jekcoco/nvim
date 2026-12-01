@@ -1,3 +1,7 @@
+vim.lsp.config('*', {
+  capabilities = require('cmp_nvim_lsp').default_capabilities(),
+})
+
 vim.lsp.enable {
   'lua_ls',
   'vtsls',
@@ -6,6 +10,7 @@ vim.lsp.enable {
   'ols',
   'eslint_lsp',
   'pyright',
+  'jsonls',
   'bashls',
   'rust',
   'golang',

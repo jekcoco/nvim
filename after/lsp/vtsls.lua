@@ -1,21 +1,14 @@
 ---@type vim.lsp.Config
-local vtsls = vim.fn.stdpath('data') .. '/mason/bin/vtsls'
-
 return {
-  cmd = {
-    vim.fn.executable(vtsls) == 1 and vtsls or 'vtsls',
-    '--stdio',
-  },
+  cmd = { 'vtsls', '--stdio' },
   init_options = {
     hostInfo = 'neovim',
   },
   filetypes = {
     'javascript',
     'javascriptreact',
-    'javascript.jsx',
     'typescript',
     'typescriptreact',
-    'typescript.tsx',
   },
   root_dir = function(bufnr, on_dir)
     local root_markers = {

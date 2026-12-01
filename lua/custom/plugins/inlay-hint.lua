@@ -1,6 +1,6 @@
 return {
   {
-    'MysticalDevil/inlay-hints.nvim',
+    'KoalaVim/inlay-hints.nvim',
     event = 'VeryLazy',
     dependencies = { 'neovim/nvim-lspconfig' },
     opts = {
