@@ -10,17 +10,34 @@ vim.keymap.set(
   { desc = 'Project: Run Project' }
 )
 
+local function centered_picker_window()
+  local lines = vim.o.lines - vim.o.cmdheight
+  local height = math.max(1, math.floor(lines * 0.6))
+  local width = math.max(1, math.floor(vim.o.columns * 0.7))
+  return {
+    anchor = 'NW',
+    height = height,
+    width = width,
+    row = math.max(0, math.floor((lines - height - 2) / 2)),
+    col = math.max(0, math.floor((vim.o.columns - width - 2) / 2)),
+  }
+end
+
 local function project_picker(fzf_picker, mini_picker, opts)
   return function()
     if vim.fn.executable 'fzf' == 1 then
-      return require('fzf-lua')[fzf_picker]()
+      return require('fzf-lua')[fzf_picker] {
+        winopts = { fullscreen = false, height = 0.6, width = 0.7, row = 0.5, col = 0.5 },
+      }
     end
 
     local pick = require 'mini.pick'
     if not _G.MiniPick then
       pick.setup()
     end
-    return pick.builtin[mini_picker](opts)
+    return pick.builtin[mini_picker](opts, {
+      window = { config = centered_picker_window },
+    })
   end
 end
 
